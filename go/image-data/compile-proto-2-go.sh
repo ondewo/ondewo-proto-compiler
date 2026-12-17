@@ -28,7 +28,7 @@ fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
 
 #Everything below compiles out of the copy - the mounted input volume is only ever read
 PROTOS_ROOT_PATH=$TEMP_SRC_DIRECTORY/$RELATIVE_PROTOS_DIR
@@ -121,7 +121,7 @@ bash ./compile-stubs-2-lib.sh "$TEMP_SRC_DIRECTORY" "$STUBS_SUBDIR" || { echo "E
 echo "Copying output files to mounted directory"
 #Remove previously generated stubs so protos deleted/renamed at source leave no orphans behind
 rm -rf "${OUTPUT_VOLUME_FS:?}/$STUBS_SUBDIR"
-cp -r "$TEMP_SRC_DIRECTORY/lib/$STUBS_SUBDIR" "$OUTPUT_VOLUME_FS/$STUBS_SUBDIR" || { echo "ERROR: failed to copy stubs to output volume" >&2; exit 1; }
+cp -R "$TEMP_SRC_DIRECTORY/lib/$STUBS_SUBDIR" "$OUTPUT_VOLUME_FS/$STUBS_SUBDIR" || { echo "ERROR: failed to copy stubs to output volume" >&2; exit 1; }
 
 #go.mod / go.sum are the manifest of the CONSUMING repository, which may pin dependencies of
 #its own hand written packages -> write them only when the output volume has none, never

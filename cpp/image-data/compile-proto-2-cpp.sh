@@ -92,7 +92,7 @@ fi
 #this one. Guarded with :? so an empty variable can never turn this into `rm -rf /`.
 rm -rf "${TEMP_SRC_DIRECTORY:?}"
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the contents of the input volume '$INPUT_VOLUME_FS' to '$TEMP_SRC_DIRECTORY' - is the volume empty? - exiting" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the contents of the input volume '$INPUT_VOLUME_FS' to '$TEMP_SRC_DIRECTORY' - is the volume empty? - exiting" >&2; exit 1; }
 
 #An api/ directory carried in from the input volume (a client keeping its generated output in
 #src/api/, i.e. every second run) would be swept into the archive by the CMakeLists'
@@ -170,10 +170,10 @@ rm -rf "${OUTPUT_VOLUME_FS:?}/lib/cmake/${LIBRARY_NAME:?}"
 rm -f "${OUTPUT_VOLUME_FS:?}/lib/lib${LIBRARY_NAME:?}.a"
 
 #The CMake install tree: include/<library_name>/ (public headers) + lib/ (archive + cmake package)
-cp -r "$INSTALL_DIRECTORY"/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the CMake install tree '$INSTALL_DIRECTORY' to the output volume '$OUTPUT_VOLUME_FS' - exiting" >&2; exit 1; }
+cp -R "$INSTALL_DIRECTORY"/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the CMake install tree '$INSTALL_DIRECTORY' to the output volume '$OUTPUT_VOLUME_FS' - exiting" >&2; exit 1; }
 
 #The generated stub SOURCES, so a consumer whose toolchain differs from this image's can rebuild
-cp -r "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/api" || { echo "ERROR: failed to copy the generated stubs to '$OUTPUT_VOLUME_FS/api' - exiting" >&2; exit 1; }
+cp -R "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/api" || { echo "ERROR: failed to copy the generated stubs to '$OUTPUT_VOLUME_FS/api' - exiting" >&2; exit 1; }
 
 #The umbrella header is wholly generated -> safe to overwrite unconditionally
 cp "$TEMP_SRC_DIRECTORY/public-api.h" "$OUTPUT_VOLUME_FS/public-api.h" || { echo "ERROR: failed to copy 'public-api.h' to the output volume '$OUTPUT_VOLUME_FS' - exiting" >&2; exit 1; }

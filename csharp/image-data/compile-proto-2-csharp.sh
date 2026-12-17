@@ -94,7 +94,7 @@ fi
 #.editorconfig has to reach the compile directory - and it does not turn an EMPTY input volume
 #into an unexplained copy failure; that case is reported by the .proto guard further down.
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/. "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the input volume '$INPUT_VOLUME_FS' to '$TEMP_SRC_DIRECTORY'" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/. "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the input volume '$INPUT_VOLUME_FS' to '$TEMP_SRC_DIRECTORY'" >&2; exit 1; }
 
 PROTOS_ROOT_PATH=$INPUT_VOLUME_FS/$RELATIVE_PROTOS_DIR
 
@@ -151,7 +151,7 @@ bash ./compile-stubs-2-lib.sh "$TEMP_SRC_DIRECTORY" "$PACKAGE_ID" || { echo "ERR
 # -------------- Copy results back to mounted directory
 
 echo "Copying output files to mounted directory"
-cp -r "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the library from '$TEMP_SRC_DIRECTORY/lib' to the output volume '$OUTPUT_VOLUME_FS'" >&2; exit 1; }
+cp -R "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the library from '$TEMP_SRC_DIRECTORY/lib' to the output volume '$OUTPUT_VOLUME_FS'" >&2; exit 1; }
 echo "Finished copying"
 
 # -------------- END

@@ -19,7 +19,7 @@ OUTPUT_VOLUME_FS="${OUTPUT_VOLUME_FS:-/output-volume}"
 TEMP_SRC_DIRECTORY=$IMAGE_DATA_DIRECTORY/src
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
 
 PROTOS_ROOT_PATH=$INPUT_VOLUME_FS/$RELATIVE_PROTOS_DIR
 
@@ -124,7 +124,7 @@ echo "Copying output files to mounted directory"
 #behind. `${VAR:?}` like every other rm -rf in the repo: an empty $OUTPUT_VOLUME_FS would make
 #this `rm -rf /api` instead of aborting.
 rm -rf "${OUTPUT_VOLUME_FS:?}/api"
-cp -r "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
+cp -R "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
 echo "Finished copying"
 
 # -------------- Re-export the client's hand-written auth barrel from the generated public-api

@@ -59,7 +59,7 @@ fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
 
 #Everything below works on the COPY, never on the mount - so the mounted protos stay pristine
 #even though the java_package rewrite below edits them.
@@ -103,7 +103,7 @@ echo "Rewriting any inherited com.google.cloud.dialogflow.v2 java_package in the
 #applies to the compile set: a DIRECTORY named e.g. "vendor.proto" is still skipped (`-type f`
 #skipped it too, and without the filter sed aborts the run with its obscure "couldn't edit ...:
 #not a regular file"), but `test -f` FOLLOWS a symlink while -type f does not - and a proto the
-#client symlinked into its protos dir is copied here as a link by the `cp -r` above. Skipped, it
+#client symlinked into its protos dir is copied here as a link by the `cp -R` above. Skipped, it
 #would be compiled WITHOUT this rewrite and its stubs would ship in com.google.cloud.dialogflow.v2
 #after all, which is the whole failure this block exists to prevent.
 #The vendored google/ tree is excluded here for the same reason it is excluded as a protoc
@@ -126,7 +126,7 @@ find "$TEMP_SRC_DIRECTORY" ! -type d -name "*.proto.bak" -delete
 echo "Checking if all the source requirements are fulfilled ..."
 
 #Standard maven layout: the generated stubs are a java source root inside the project.
-#The project is a SIBLING of the input-volume copy, never a directory inside it: the `cp -r`
+#The project is a SIBLING of the input-volume copy, never a directory inside it: the `cp -R`
 #above reproduces every top-level entry of the mount in $TEMP_SRC_DIRECTORY, so a client that
 #keeps an unrelated `java/` at its input-volume root would otherwise have it merged into the
 #build - its `java/target/*.jar` picked up by compile-stubs-2-lib.sh and shipped as part of the
@@ -210,7 +210,7 @@ fi
 rm -f "${OUTPUT_VOLUME_FS:?}/target/${MAVEN_ARTIFACT_ID}"-*.jar
 
 echo "Copying output files to mounted directory"
-cp -r "$MAVEN_PROJECT_DIR"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
+cp -R "$MAVEN_PROJECT_DIR"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
 echo "Finished copying"
 
 # -------------- END

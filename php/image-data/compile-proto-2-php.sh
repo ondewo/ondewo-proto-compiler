@@ -46,7 +46,7 @@ fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the contents of the input volume '$INPUT_VOLUME_FS' - is it empty? - exiting" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy the contents of the input volume '$INPUT_VOLUME_FS' - is it empty? - exiting" >&2; exit 1; }
 
 PROTOS_ROOT_PATH=$INPUT_VOLUME_FS/$RELATIVE_PROTOS_DIR
 
@@ -82,7 +82,7 @@ bash ./compile-stubs-2-lib.sh "$TEMP_SRC_DIRECTORY" || { echo "ERROR: compile-st
 # -------------- Copy results back to mounted directory
 
 echo "Copying output files to mounted directory"
-#Remove the previously generated output before copying the fresh one: `cp -r` MERGES rather than
+#Remove the previously generated output before copying the fresh one: `cp -R` MERGES rather than
 #replaces, so without this a renamed/deleted proto would leave an orphaned stub behind, and a
 #dependency set changed by an image rebuild would leave a dead vendor tree mixed into the new one.
 #src/ and vendor/ are the two compiler-owned directories; composer.json / composer.lock are
@@ -90,7 +90,7 @@ echo "Copying output files to mounted directory"
 if [ -n "$OUTPUT_VOLUME_FS" ] && [ -d "$OUTPUT_VOLUME_FS" ]; then
     rm -rf "${OUTPUT_VOLUME_FS:?}/src" "${OUTPUT_VOLUME_FS:?}/vendor"
 fi
-cp -r "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the library to the output volume '$OUTPUT_VOLUME_FS'" >&2; exit 1; }
+cp -R "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy the library to the output volume '$OUTPUT_VOLUME_FS'" >&2; exit 1; }
 echo "Finished copying"
 
 # -------------- Register the client's hand-written PHP with the shipped autoloader

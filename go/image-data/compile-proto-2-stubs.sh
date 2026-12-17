@@ -102,7 +102,7 @@ fi
 #   guard below and then be handed to protoc as a positional input, which aborts with "Is a
 #   directory" instead of this script's own message;
 # * `[ -f ]` rather than -type f, because the test FOLLOWS symlinks and -type f does not. The
-#   input volume is staged with `cp -r`, which copies links verbatim, so a .proto the client
+#   input volume is staged with `cp -R`, which copies links verbatim, so a .proto the client
 #   symlinked into its protos dir is still a link here and has to stay compilable.
 #   (`find -L ... -type f` says the same in one flag, but that option has to precede the start
 #   path, which the BSD-portability gate over these scripts rejects.)
@@ -125,7 +125,7 @@ for candidate in $SELECTED_PROTO_CANDIDATES; do
 done
 if [ -n "$DANGLING_PROTO_LINKS" ]; then
     echo "ERROR: these .proto symlinks do not resolve to a file:$DANGLING_PROTO_LINKS" >&2
-    echo "       the mounted input volume is staged with 'cp -r', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
+    echo "       the mounted input volume is staged with 'cp -R', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
     exit 1
 fi
 if [ "$PROTO_FILES_CNT" -lt 1 ]; then

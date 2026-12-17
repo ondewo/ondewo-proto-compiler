@@ -21,7 +21,7 @@ OUTPUT_VOLUME_FS="${OUTPUT_VOLUME_FS:-/output-volume}"
 
 TEMP_SRC_DIRECTORY=$IMAGE_DATA_DIRECTORY/src
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
-cp -r "$INPUT_VOLUME_FS" "$TEMP_SRC_DIRECTORY"
+cp -R "$INPUT_VOLUME_FS" "$TEMP_SRC_DIRECTORY"
 
 PROTOS_ROOT_PATH=$TEMP_SRC_DIRECTORY/$RELATIVE_PROTOS_DIR
 
@@ -121,13 +121,13 @@ done
 # -------------- Copy results back to mounted directory
 
 echo "Copying output files to mounted directory"
-cp -r "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS"
+cp -R "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS"
 echo "Finished copying"
 
 # -------------- Copy api stubs to mounted directory
 echo "Copying api stubs to mounted directory"
 rm -rf "${OUTPUT_VOLUME_FS:?}/api"
-cp -r "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/api"
+cp -R "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/api"
 echo "Finished copying api stubs"
 
 # -------------- Copy public-api.ts to output volume (re-export from api stubs)
@@ -142,7 +142,7 @@ echo "Finished generating public-api.ts"
 
 # -------------- Copy GitHub README and RELEASE
 # echo "Copying GitHub README $TEMP_SRC_DIRECTORY/RELEASE.md and RELEASE files"
-# cp -r $TEMP_SRC_DIRECTORY/.github $OUTPUT_VOLUME_FS
+# cp -R $TEMP_SRC_DIRECTORY/.github $OUTPUT_VOLUME_FS
 # cp $TEMP_SRC_DIRECTORY/RELEASE.md $OUTPUT_VOLUME_FS
 # cat $TEMP_SRC_DIRECTORY/RELEASE.md
 # echo "Finished copying"
@@ -151,9 +151,9 @@ echo "Finished generating public-api.ts"
 echo "Copying files for NPM publish to NPM folder"
 rm -rf "${OUTPUT_VOLUME_FS:?}/npm"
 mkdir "$OUTPUT_VOLUME_FS/npm"
-cp -r "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS/npm"
+cp -R "$TEMP_SRC_DIRECTORY"/lib/* "$OUTPUT_VOLUME_FS/npm"
 rm -rf "${OUTPUT_VOLUME_FS:?}/npm/api"
-cp -r "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/npm/api"
+cp -R "$TEMP_SRC_DIRECTORY/api" "$OUTPUT_VOLUME_FS/npm/api"
 # npm/ holds the ng-packagr output plus a copy of api/ -- no hand-written sources at any
 # depth -- so the barrel line that is correct at the output root would dangle here. Generate
 # this copy stubs-only rather than copying the root one. The auth surface still reaches the

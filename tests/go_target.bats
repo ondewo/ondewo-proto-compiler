@@ -621,7 +621,7 @@ MOCK
 }
 
 # ------------------------------------------------------------------- symlinks
-# The input volume is staged with `cp -r`, which copies symlinks verbatim, so a
+# The input volume is staged with `cp -R`, which copies symlinks verbatim, so a
 # .proto a client symlinked into its protos dir arrives as a link in the
 # compilation copy. Excluding it would drop a service from the client silently,
 # which is why the two proto finds filter with `[ -f ]` (follows links) instead

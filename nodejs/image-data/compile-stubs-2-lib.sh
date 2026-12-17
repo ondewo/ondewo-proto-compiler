@@ -16,7 +16,7 @@ echo "Starting nodejs build process of library package ..."
 #echo "Copying generated stubs lib to output"
 mkdir -p "$SRC_DIRECTORY/lib"
 mkdir -p "$SRC_DIRECTORY/lib/api"
-cp -r "$SRC_DIRECTORY/api/"* "$SRC_DIRECTORY/lib/api"
+cp -R "$SRC_DIRECTORY/api/"* "$SRC_DIRECTORY/lib/api"
 cp "$SRC_DIRECTORY/package.json" "$SRC_DIRECTORY/lib/package.json"
 
 #Copy all public api files

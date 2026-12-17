@@ -19,7 +19,7 @@ OUTPUT_VOLUME_FS="${OUTPUT_VOLUME_FS:-/output-volume}"
 TEMP_SRC_DIRECTORY=$IMAGE_DATA_DIRECTORY/src
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS/"* "$TEMP_SRC_DIRECTORY"
+cp -R "$INPUT_VOLUME_FS/"* "$TEMP_SRC_DIRECTORY"
 
 PROTOS_ROOT_PATH=$INPUT_VOLUME_FS/$RELATIVE_PROTOS_DIR
 
@@ -192,7 +192,7 @@ bash ./compile-stubs-2-lib.sh "$TEMP_SRC_DIRECTORY"
 
 echo "Copying output files to mounted directory"
 #mkdir -p $INPUT_VOLUME_FS/lib
-cp -r "$TEMP_SRC_DIRECTORY/lib/"* "$OUTPUT_VOLUME_FS"
+cp -R "$TEMP_SRC_DIRECTORY/lib/"* "$OUTPUT_VOLUME_FS"
 echo "Finished copying"
 
 # -------------- Re-export the client's hand-written auth barrel from the generated public-api
