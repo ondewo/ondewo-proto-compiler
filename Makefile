@@ -574,7 +574,7 @@ ondewo_release: spc clone_devops_accounts run_release_with_devops ## Release wit
 
 clone_devops_accounts: ## Clones devops-accounts repo
 	if [ -d $(DEVOPS_ACCOUNT_GIT) ]; then rm -Rf $(DEVOPS_ACCOUNT_GIT); fi
-	git clone git@bitbucket.org:ondewo/${DEVOPS_ACCOUNT_GIT}.git
+	git clone git@ssh.bitbucket.org:ondewo/${DEVOPS_ACCOUNT_GIT}.git
 
 # The token is exported into the sub-make's ENVIRONMENT. `make release NAME=<value>` would put the
 # value on make's argv, which /proc/<pid>/cmdline shows to every user on the host. The release only
