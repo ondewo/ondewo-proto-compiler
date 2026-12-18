@@ -59,7 +59,7 @@ fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY" || { echo "ERROR: failed to copy input volume contents" >&2; exit 1; }
 
 #Everything below works on the COPY, never on the mount - so the mounted protos stay pristine
 #even though the java_package rewrite below edits them.
@@ -103,7 +103,7 @@ echo "Rewriting any inherited com.google.cloud.dialogflow.v2 java_package in the
 #applies to the compile set: a DIRECTORY named e.g. "vendor.proto" is still skipped (`-type f`
 #skipped it too, and without the filter sed aborts the run with its obscure "couldn't edit ...:
 #not a regular file"), but `test -f` FOLLOWS a symlink while -type f does not - and a proto the
-#client symlinked into its protos dir is copied here as a link by the `cp -r` above. Skipped, it
+#client symlinked into its protos dir is copied here as a link by the `cp -R` above. Skipped, it
 #would be compiled WITHOUT this rewrite and its stubs would ship in com.google.cloud.dialogflow.v2
 #after all, which is the whole failure this block exists to prevent.
 #The vendored google/ tree is excluded here for the same reason it is excluded as a protoc
@@ -112,21 +112,26 @@ echo "Rewriting any inherited com.google.cloud.dialogflow.v2 java_package in the
 #repackaging those into com.ondewo.nlu would make an ondewo proto that imports one generate
 #references to com.ondewo.nlu classes that no jar provides. `!` (not `-not`) and an explicit
 #start path, for GNU/BSD portability.
+#A symlinked proto is still a link in this copy, and BSD/macOS sed -i refuses to edit a link ("in-place editing only
+#works for regular files") where GNU sed -i replaces it with a regular file. So every such link that resolves to a
+#file first becomes a regular file with its target's content, on every platform: sed then edits that file, and the
+#link's target (outside this copy, or in the skipped google/ tree) stays untouched.
+find "$TEMP_SRC_DIRECTORY" -name "*.proto" ! -path "*/google/*" -type l -exec test -f {} \; \
+    -exec sh -c 'set -e; for link do cp "$link" "$link.tmp"; mv -f "$link.tmp" "$link"; done' sh {} +
 find "$TEMP_SRC_DIRECTORY" -name "*.proto" ! -path "*/google/*" -exec test -f {} \; -exec sed -i.bak \
     's|^option java_package = "com.google.cloud.dialogflow.v2";|option java_package = "com.ondewo.nlu";|' {} +
 #Deliberately NOT narrowed to the set above: this deletes sed's backups, and a broad sweep also
 #clears any left behind in a reused temp copy by an earlier run (the image runs once per
 #container, a local or test run does not). Only the throwaway copy is ever touched.
-#`! -type d` rather than `-type f`: sed -i.bak renames the ORIGINAL out of the way, so the backup
-#of a symlinked proto is itself a symlink and `-type f` would leave it behind. A directory is
-#excluded because -delete cannot remove a non-empty one and would fail the run.
+#`! -type d` rather than `-type f`, so a backup goes whatever its type. A directory is excluded
+#because -delete cannot remove a non-empty one and would fail the run.
 find "$TEMP_SRC_DIRECTORY" ! -type d -name "*.proto.bak" -delete
 
 # -------------- Check if all the requirements are there and exist if not
 echo "Checking if all the source requirements are fulfilled ..."
 
 #Standard maven layout: the generated stubs are a java source root inside the project.
-#The project is a SIBLING of the input-volume copy, never a directory inside it: the `cp -r`
+#The project is a SIBLING of the input-volume copy, never a directory inside it: the `cp -R`
 #above reproduces every top-level entry of the mount in $TEMP_SRC_DIRECTORY, so a client that
 #keeps an unrelated `java/` at its input-volume root would otherwise have it merged into the
 #build - its `java/target/*.jar` picked up by compile-stubs-2-lib.sh and shipped as part of the
@@ -210,7 +215,7 @@ fi
 rm -f "${OUTPUT_VOLUME_FS:?}/target/${MAVEN_ARTIFACT_ID}"-*.jar
 
 echo "Copying output files to mounted directory"
-cp -r "$MAVEN_PROJECT_DIR"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
+cp -R "$MAVEN_PROJECT_DIR"/lib/* "$OUTPUT_VOLUME_FS" || { echo "ERROR: failed to copy library to output volume" >&2; exit 1; }
 echo "Finished copying"
 
 # -------------- END

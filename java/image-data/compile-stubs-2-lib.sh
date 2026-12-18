@@ -42,7 +42,7 @@ rm -rf "${LIB_DIRECTORY:?}"
 mkdir -p "$LIB_DIRECTORY/src/main/java" "$LIB_DIRECTORY/target"
 
 echo "Copying generated sources and the build descriptor into $LIB_DIRECTORY"
-cp -r "$MAVEN_PROJECT_DIR"/src/main/java/* "$LIB_DIRECTORY/src/main/java"
+cp -R "$MAVEN_PROJECT_DIR"/src/main/java/* "$LIB_DIRECTORY/src/main/java"
 cp "$MAVEN_PROJECT_DIR/pom.xml" "$LIB_DIRECTORY/pom.xml"
 
 # An `if`, not `[ -f … ] && cp …`: under set -e a false `&&` chain in non-final position

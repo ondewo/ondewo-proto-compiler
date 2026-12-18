@@ -43,7 +43,7 @@ echo "Starting php build process of library package ..."
 #variable can never turn this into `rm -rf /`.
 rm -rf "${SRC_DIRECTORY:?}/lib"
 mkdir -p "$SRC_DIRECTORY/lib/src"
-cp -r "$SRC_DIRECTORY"/generated-src/* "$SRC_DIRECTORY/lib/src" || { echo "ERROR: failed to stage the generated stubs into '$SRC_DIRECTORY/lib/src' - exiting" >&2; exit 1; }
+cp -R "$SRC_DIRECTORY"/generated-src/* "$SRC_DIRECTORY/lib/src" || { echo "ERROR: failed to stage the generated stubs into '$SRC_DIRECTORY/lib/src' - exiting" >&2; exit 1; }
 cp "$SRC_DIRECTORY/composer.json" "$SRC_DIRECTORY/lib/composer.json" || { echo "ERROR: failed to stage the library manifest into '$SRC_DIRECTORY/lib' - exiting" >&2; exit 1; }
 
 cd "$SRC_DIRECTORY/lib" || { echo "ERROR: failed to enter the library staging directory '$SRC_DIRECTORY/lib' - exiting" >&2; exit 1; }

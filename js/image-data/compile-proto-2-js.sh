@@ -47,7 +47,7 @@ fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation)
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY"
+cp -R "$INPUT_VOLUME_FS"/* "$TEMP_SRC_DIRECTORY"
 
 # -------------- Check if all the requirements are there and exist if not
 echo "Checking if all the source requirements are fulfilled ..."
@@ -80,7 +80,7 @@ bash ./compile-stubs-2-lib.sh "$TEMP_SRC_DIRECTORY" "$LIB_ENTRY_NAME" "webpack.d
 
 echo "Copying output files to mounted directory"
 #mkdir -p $INPUTVOLUMEFS/lib
-cp -r "$TEMP_SRC_DIRECTORY/lib"/* "$OUTPUT_VOLUME_FS"
+cp -R "$TEMP_SRC_DIRECTORY/lib"/* "$OUTPUT_VOLUME_FS"
 echo "Finished copying"
 
 # -------------- END

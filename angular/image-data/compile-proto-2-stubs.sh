@@ -25,7 +25,7 @@ fi
 #   protoc as a positional input, which aborts with "Is a directory" instead of this script's
 #   own message - and a lone decoy directory would let the whole no-protos guard pass;
 # * `[ -f ]` rather than find's own -type f, because the test FOLLOWS symlinks and -type f does
-#   not. The input volume is staged with `cp -r` (compile-proto-2-angular.sh), which copies
+#   not. The input volume is staged with `cp -R` (compile-proto-2-angular.sh), which copies
 #   links verbatim, so a .proto a client symlinked into its protos dir is still a link here and
 #   has to stay compilable. (`find -L ... -type f` says the same in one flag, but that option
 #   has to precede the start path, which the BSD-portability gate over these scripts rejects.)
@@ -48,7 +48,7 @@ for candidate in $PROTO_CANDIDATES; do
 done
 if [ -n "$DANGLING_PROTO_LINKS" ]; then
   echo "ERROR: these .proto symlinks do not resolve to a file:$DANGLING_PROTO_LINKS" >&2
-  echo "       the mounted input volume is staged with 'cp -r', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
+  echo "       the mounted input volume is staged with 'cp -R', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
   exit 1
 fi
 if [[ $PROTO_FILES_CNT -lt 1 ]]; then
@@ -89,7 +89,13 @@ for file in $ALL_PROTO_FILES; do
     echo "Removing 'optional ' from file: $file"
     # Only remove 'optional' keyword at the start of a field declaration (after leading whitespace),
     # not when 'optional' is used as a field name (e.g. "optional bool optional = 2;").
-    # [[:space:]] and -i.bak keep this working with BSD/macOS sed too.
+    # [[:space:]] and -i.bak keep this working with BSD/macOS sed too. A symlinked proto (`cp -R` keeps links)
+    # first becomes a regular file with its target's content: BSD/macOS sed -i refuses to edit a link, which the
+    # `&&` would let pass unnoticed, and GNU sed -i replaces the link with a regular file anyway.
+    if [ -L "$file" ]; then
+        cp "$file" "$file.tmp"
+        mv -f "$file.tmp" "$file"
+    fi
     sed -i.bak 's/^\([[:space:]]*\)optional /\1/' "$file" && rm -f "$file.bak"
 done
 echo "Done .proto remove optional keyword from proto files."

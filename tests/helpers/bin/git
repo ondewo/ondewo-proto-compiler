@@ -29,7 +29,7 @@ case "$sub" in
     dest="$(basename "$url" .git)"
     mkdir -p "$dest"
     if [ -n "${REPO_FIXTURE:-}" ] && [ -d "$REPO_FIXTURE" ]; then
-      cp -r "$REPO_FIXTURE"/. "$dest"/
+      cp -R "$REPO_FIXTURE"/. "$dest"/
     fi
     ;;
   add)

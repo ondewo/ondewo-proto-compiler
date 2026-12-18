@@ -18,7 +18,7 @@ fi
 #Matched by NAME and then filtered with `test -f` - never with find's own `-type f`. This is the
 #`[ -f ]` filter angular/ and go/ apply, written in find's own syntax so that a path containing a
 #newline stays a single entry instead of being re-split by a shell loop:
-#  * `-type f` does not follow a symlink, and the input volume is staged with `cp -r`, which
+#  * `-type f` does not follow a symlink, and the input volume is staged with `cp -R`, which
 #    keeps links verbatim - so a .proto a client symlinked into its protos dir was silently
 #    dropped from the compile set (measured: find -type f returns 1 of 2). `test -f` follows it.
 #  * the name alone is not enough either: a DIRECTORY named e.g. "session.proto" would satisfy
@@ -37,7 +37,7 @@ ALL_PROTO_FILES=$(find "$PROTOS_SRC_DIR" -iname "*.proto" -exec test -f {} \; -p
 DANGLING_PROTO_LINKS=$(find "$PROTOS_SRC_DIR" -type l -iname "*.proto" -exec test ! -f {} \; -print | sed 's|^| |' | tr -d '\n')
 if [ -n "$DANGLING_PROTO_LINKS" ]; then
     echo "ERROR: these .proto symlinks do not resolve to a file:$DANGLING_PROTO_LINKS" >&2
-    echo "       the mounted input volume is staged with 'cp -r', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
+    echo "       the mounted input volume is staged with 'cp -R', which keeps symlinks verbatim, so a link that leaves that volume (an absolute path, or a relative one reaching above it) dangles in the copy - point it inside the mounted directory or materialise the file - exiting" >&2
     exit 1
 fi
 PROTO_FILES_CNT=$(printf '%s\n' "$ALL_PROTO_FILES" | grep -c . || true)

@@ -85,10 +85,10 @@ if [ ! -d "$SRC_DIRECTORY/bin/Release" ]; then
 fi
 
 mkdir -p "$LIB_DIR/api" "$LIB_DIR/artifacts"
-cp -r "$SRC_DIRECTORY/api/." "$LIB_DIR/api" || { echo "ERROR: failed to collect the generated stubs from '$SRC_DIRECTORY/api'" >&2; exit 1; }
+cp -R "$SRC_DIRECTORY/api/." "$LIB_DIR/api" || { echo "ERROR: failed to collect the generated stubs from '$SRC_DIRECTORY/api'" >&2; exit 1; }
 #Copies the CONTENTS of bin/Release, so the per-target-framework sub-directory is kept and a
 #multi-targeting client project stays representable: artifacts/<tfm>/<PackageId>.dll
-cp -r "$SRC_DIRECTORY/bin/Release/." "$LIB_DIR/artifacts" || { echo "ERROR: failed to collect the build output from '$SRC_DIRECTORY/bin/Release'" >&2; exit 1; }
+cp -R "$SRC_DIRECTORY/bin/Release/." "$LIB_DIR/artifacts" || { echo "ERROR: failed to collect the build output from '$SRC_DIRECTORY/bin/Release'" >&2; exit 1; }
 cp "$CSPROJ" "$LIB_DIR/" || { echo "ERROR: failed to collect the project file '$CSPROJ'" >&2; exit 1; }
 #nuget.config is deliberately NOT collected: its feed path is image-internal and would break a
 #client rebuilding the package on the host.

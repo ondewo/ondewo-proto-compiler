@@ -5,7 +5,7 @@
 # Both scripts selected their inputs by NAME alone (`find ... -iname "*.proto"` /
 # `-iname "*.ts"`), and `find` matches a DIRECTORY whose name ends in the extension just as
 # happily as a file. That is not a theoretical shape: the input volume is the client repo's
-# `src`, staged with `cp -r`, and a stale generated tree or a vendored checkout can easily put
+# `src`, staged with `cp -R`, and a stale generated tree or a vendored checkout can easily put
 # a `something.proto/` or `legacy.ts/` in the way.
 #
 # What the two scripts did with such an entry differed, and both outcomes were wrong:
@@ -15,7 +15,7 @@
 #     breaks the CONSUMER's build with TS2307 rather than this one's.
 #
 # The fix filters with `[ -f ]` rather than find's own `-type f`, because the input volume is
-# staged with `cp -r` and keeps symlinks verbatim: a `.proto`/`.ts` a client symlinked in is a
+# staged with `cp -R` and keeps symlinks verbatim: a `.proto`/`.ts` a client symlinked in is a
 # real module and `-type f` (which does not follow links) would silently drop it. The tests
 # below pin BOTH halves - the decoy directory is excluded, the symlink is not.
 #

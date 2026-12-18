@@ -52,12 +52,12 @@ if [ ! -d "$DEFAULT_FILES_DIR" ]; then
 fi
 
 #Copy source-volume contents to new directory (to not modify the original files during compilation).
-#`cp -r "$INPUT_VOLUME_FS"/*` would fail on an empty mount long before the far more
+#`cp -R "$INPUT_VOLUME_FS"/*` would fail on an empty mount long before the far more
 #descriptive proto guards below run, so copy the directory CONTENTS with the "/." form,
 #which tolerates emptiness and carries dotfiles across too.
 rm -rf "${TEMP_SRC_DIRECTORY:?}"
 mkdir -p "$TEMP_SRC_DIRECTORY"
-cp -r "$INPUT_VOLUME_FS"/. "$TEMP_SRC_DIRECTORY"/ || { echo "ERROR: failed to copy input volume contents from '$INPUT_VOLUME_FS'" >&2; exit 1; }
+cp -R "$INPUT_VOLUME_FS"/. "$TEMP_SRC_DIRECTORY"/ || { echo "ERROR: failed to copy input volume contents from '$INPUT_VOLUME_FS'" >&2; exit 1; }
 
 #Everything downstream reads from the private copy, never from the mount: compile-proto-2-stubs.sh
 #cd's into the proto root, and protoc's inherited CWD is what protoc-gen-prost-crate resolves
@@ -96,7 +96,7 @@ rm -rf "${CRATE_DIRECTORY:?}" "${DIST_DIRECTORY:?}"
 mkdir -p "$CRATE_DIRECTORY/src"
 if [ -d "$TEMP_SRC_DIRECTORY/src" ]; then
     echo "Found hand-written sources in the input volume -> copying them into the crate"
-    cp -r "$TEMP_SRC_DIRECTORY/src"/. "$CRATE_DIRECTORY/src"/ || { echo "ERROR: failed to copy the hand-written src/ directory into the crate" >&2; exit 1; }
+    cp -R "$TEMP_SRC_DIRECTORY/src"/. "$CRATE_DIRECTORY/src"/ || { echo "ERROR: failed to copy the hand-written src/ directory into the crate" >&2; exit 1; }
 fi
 #src/api is ENTIRELY generated and must never be seeded from the input volume: a client's
 #hand-written modules and the generated tree share one src/ directory, so on a re-run with
@@ -174,7 +174,7 @@ rm -rf "${OUTPUT_VOLUME_FS:?}/src/api"
 rm -rf "${OUTPUT_VOLUME_FS:?}/crate-dist"
 
 mkdir -p "$OUTPUT_VOLUME_FS/src"
-cp -r "$CRATE_DIRECTORY/src"/. "$OUTPUT_VOLUME_FS/src"/ || { echo "ERROR: failed to copy the generated src/ tree to the output volume" >&2; exit 1; }
+cp -R "$CRATE_DIRECTORY/src"/. "$OUTPUT_VOLUME_FS/src"/ || { echo "ERROR: failed to copy the generated src/ tree to the output volume" >&2; exit 1; }
 cp "$CRATE_DIRECTORY/Cargo.toml" "$OUTPUT_VOLUME_FS/Cargo.toml" || { echo "ERROR: failed to copy Cargo.toml to the output volume" >&2; exit 1; }
 
 #A lockfile only exists once cargo has resolved (it is seeded from the image's pre-warmed one);
