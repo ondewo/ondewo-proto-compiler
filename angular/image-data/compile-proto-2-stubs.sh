@@ -89,7 +89,13 @@ for file in $ALL_PROTO_FILES; do
     echo "Removing 'optional ' from file: $file"
     # Only remove 'optional' keyword at the start of a field declaration (after leading whitespace),
     # not when 'optional' is used as a field name (e.g. "optional bool optional = 2;").
-    # [[:space:]] and -i.bak keep this working with BSD/macOS sed too.
+    # [[:space:]] and -i.bak keep this working with BSD/macOS sed too. A symlinked proto (`cp -R` keeps links)
+    # first becomes a regular file with its target's content: BSD/macOS sed -i refuses to edit a link, which the
+    # `&&` would let pass unnoticed, and GNU sed -i replaces the link with a regular file anyway.
+    if [ -L "$file" ]; then
+        cp "$file" "$file.tmp"
+        mv -f "$file.tmp" "$file"
+    fi
     sed -i.bak 's/^\([[:space:]]*\)optional /\1/' "$file" && rm -f "$file.bak"
 done
 echo "Done .proto remove optional keyword from proto files."

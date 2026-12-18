@@ -112,14 +112,19 @@ echo "Rewriting any inherited com.google.cloud.dialogflow.v2 java_package in the
 #repackaging those into com.ondewo.nlu would make an ondewo proto that imports one generate
 #references to com.ondewo.nlu classes that no jar provides. `!` (not `-not`) and an explicit
 #start path, for GNU/BSD portability.
+#A symlinked proto is still a link in this copy, and BSD/macOS sed -i refuses to edit a link ("in-place editing only
+#works for regular files") where GNU sed -i replaces it with a regular file. So every such link that resolves to a
+#file first becomes a regular file with its target's content, on every platform: sed then edits that file, and the
+#link's target (outside this copy, or in the skipped google/ tree) stays untouched.
+find "$TEMP_SRC_DIRECTORY" -name "*.proto" ! -path "*/google/*" -type l -exec test -f {} \; \
+    -exec sh -c 'set -e; for link do cp "$link" "$link.tmp"; mv -f "$link.tmp" "$link"; done' sh {} +
 find "$TEMP_SRC_DIRECTORY" -name "*.proto" ! -path "*/google/*" -exec test -f {} \; -exec sed -i.bak \
     's|^option java_package = "com.google.cloud.dialogflow.v2";|option java_package = "com.ondewo.nlu";|' {} +
 #Deliberately NOT narrowed to the set above: this deletes sed's backups, and a broad sweep also
 #clears any left behind in a reused temp copy by an earlier run (the image runs once per
 #container, a local or test run does not). Only the throwaway copy is ever touched.
-#`! -type d` rather than `-type f`: sed -i.bak renames the ORIGINAL out of the way, so the backup
-#of a symlinked proto is itself a symlink and `-type f` would leave it behind. A directory is
-#excluded because -delete cannot remove a non-empty one and would fail the run.
+#`! -type d` rather than `-type f`, so a backup goes whatever its type. A directory is excluded
+#because -delete cannot remove a non-empty one and would fail the run.
 find "$TEMP_SRC_DIRECTORY" ! -type d -name "*.proto.bak" -delete
 
 # -------------- Check if all the requirements are there and exist if not

@@ -182,3 +182,37 @@ MOCK
   [[ "$output" == *"--ng_out="* ]]
   [[ "$output" == *"optional=0"* ]]
 }
+
+@test "angular stubs pipeline: optional is stripped from a SYMLINKED proto too, never from its target" {
+  # The input volume is staged with `cp -R`, which keeps a symlinked proto a link. BSD/macOS sed -i refuses to
+  # edit a link, so the strip has to turn it into a regular file first, as GNU sed -i does on its own.
+  mkdir -p "$SANDBOX/bin" "$SANDBOX/src" "$SANDBOX/out" "$SANDBOX/vendored"
+  printf 'syntax = "proto3";\nmessage A {\n  optional bool flag = 1;\n}\n' > "$SANDBOX/vendored/a.proto"
+  ln -s "$SANDBOX/vendored/a.proto" "$SANDBOX/src/a.proto"
+  cat > "$SANDBOX/bin/protoc" <<'MOCK'
+#!/usr/bin/env bash
+optional_count=0
+for a in "$@"; do
+  case "$a" in
+    *.proto) optional_count=$((optional_count + $(grep -c '^[[:space:]]*optional ' "$a" || true))) ;;
+    --descriptor_set_out=*) printf '\012\014\012\012mock.proto' > "${a#*=}" ;;
+    --ng_out=*) mkdir -p "${a#*=}" && : > "${a#*=}/mock_pb.ts" ;;
+  esac
+done
+printf '%s optional=%s\n' "$*" "$optional_count" >> "$MOCK_LOG"
+MOCK
+  chmod +x "$SANDBOX/bin/protoc"
+  MOCK_LOG="$SANDBOX/protoc-order.log"
+  export MOCK_LOG
+  PATH="$SANDBOX/bin:$PATH"
+
+  run bash "$REPO_ROOT/angular/image-data/compile-proto-2-stubs.sh" \
+    "$SANDBOX/out" "$SANDBOX/src" "$SANDBOX/src"
+  echo "$output"
+  [ "$status" -eq 0 ]
+
+  run sed -n '2p' "$MOCK_LOG"
+  [[ "$output" == *"--ng_out="* ]]
+  [[ "$output" == *"optional=0"* ]]
+  grep -q 'optional bool flag' "$SANDBOX/vendored/a.proto"
+}
